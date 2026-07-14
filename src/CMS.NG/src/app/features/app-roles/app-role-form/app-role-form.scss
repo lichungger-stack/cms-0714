@@ -1,0 +1,20 @@
+:host ::ng-deep {
+  .full-width,
+  .p-multiselect,
+  .p-inputnumber,
+  .p-inputnumber input {
+    width: 100%;
+  }
+
+  // Wrap the selected-user chips instead of overflowing.
+  .p-multiselect-label {
+    white-space: normal;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+
+.text-muted {
+  color: #94a3b8;
+}

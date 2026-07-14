@@ -1,0 +1,50 @@
+<div class="page-card">
+  <div class="page-toolbar">
+    <h1 class="page-toolbar__title">檢視角色</h1>
+    <span class="page-toolbar__spacer"></span>
+    <p-button label="返回" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="back()" />
+    <p-button label="編輯" icon="pi pi-pencil" severity="info" (onClick)="edit()" />
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="page-card text-muted">載入中…</div>
+} @else if (role(); as r) {
+  <div class="page-card">
+    <h2 class="section-title">角色資料</h2>
+    <dl class="detail-grid">
+      <dt>主代碼</dt>
+      <dd>{{ r.pkid }}</dd>
+
+      <dt>角色代碼</dt>
+      <dd>{{ r.roleId }}</dd>
+
+      <dt>角色名稱</dt>
+      <dd>{{ r.roleName }}</dd>
+
+      <dt>權限等級</dt>
+      <dd>{{ r.permissionLevel }}</dd>
+
+      <dt>描述</dt>
+      <dd>{{ r.description || '—' }}</dd>
+
+      <dt>使用者數</dt>
+      <dd>{{ r.userCount }}</dd>
+    </dl>
+  </div>
+
+  <div class="page-card">
+    <h2 class="section-title">使用者</h2>
+    @if (userLabels().length) {
+      <div class="chips">
+        @for (label of userLabels(); track label) {
+          <p-tag [value]="label" severity="secondary" />
+        }
+      </div>
+    } @else {
+      <span class="text-muted">尚未指派使用者</span>
+    }
+  </div>
+} @else {
+  <div class="page-card text-muted">查無此角色</div>
+}

@@ -1,0 +1,30 @@
+# ---- .NET ----
+bin/
+obj/
+*.user
+*.suo
+.vs/
+[Bb]in/
+[Oo]bj/
+project.lock.json
+artifacts/
+
+# ---- Node / Angular ----
+node_modules/
+dist/
+.angular/
+*.log
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+coverage/
+/src/CMS.NG/.angular/cache/
+
+# ---- Editor / OS ----
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Claude Code (local, machine-specific) ----
+.claude/settings.local.json
