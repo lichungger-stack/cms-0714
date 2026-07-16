@@ -60,7 +60,8 @@ controller, model, or backend test. `CLAUDE.md` routes here; it does not summari
   `d.toISOString()` or `new Date('2026-01-01')`; on this UTC+8 machine both shift by a day.
 - **Tests**: controller unit tests with a mocked `I{X}Repository` (Moq) — they run without a
   database, covering list/filter/view/add/edit plus the 404 and 400 paths. Only *one* of the two
-  409 paths is reachable this way — see "Two kinds of 409" below.
+  409 paths is reachable this way — see "Two kinds of 409" below. What each suite does and does
+  **not** prove — and why a green run proves less than it looks: `docs/testing.md`.
 - **No RowAudit** — this project has no audit-logging infrastructure. `spec/sample1|2.spec.md`
   reference a RowAudit/RowAuditWriter from a *different* codebase; do not add audit calls.
 - **Server-managed / secret columns** — a column the client must never see or set (first case:
