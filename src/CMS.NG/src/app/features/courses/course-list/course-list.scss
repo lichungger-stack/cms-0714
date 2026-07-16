@@ -1,0 +1,81 @@
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-success {
+  color: #16a34a;
+}
+
+.actions {
+  white-space: nowrap;
+
+  ::ng-deep .p-button {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+// In-place editing. The hover tint is the only hint that a cell is double-clickable; the
+// read-only columns (主代碼 / 原廠 / 課程群組) never get this class.
+.editable-cell {
+  cursor: cell;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  ::ng-deep .cell-editor {
+    width: 100%;
+    min-width: 0;
+  }
+
+  // The editors are denser than their form-page counterparts so a row keeps its height.
+  ::ng-deep .p-inputtext {
+    width: 100%;
+    padding: 0.15rem 0.35rem;
+    font-size: inherit;
+  }
+}
+
+.cell-error {
+  display: block;
+  margin-top: 0.15rem;
+  color: #dc2626;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: left;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  &__sep {
+    color: #94a3b8;
+  }
+
+  ::ng-deep .p-datepicker {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+:host ::ng-deep {
+  .p-datatable .p-datatable-thead > tr > th {
+    background: #f8fafc;
+    font-weight: 700;
+  }
+}

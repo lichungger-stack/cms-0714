@@ -1,0 +1,26 @@
+.text-center {
+  text-align: center;
+}
+
+.actions {
+  white-space: nowrap;
+
+  ::ng-deep .p-button {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+:host ::ng-deep {
+  .p-datatable .p-datatable-thead > tr > th {
+    background: #f8fafc;
+    font-weight: 700;
+  }
+}

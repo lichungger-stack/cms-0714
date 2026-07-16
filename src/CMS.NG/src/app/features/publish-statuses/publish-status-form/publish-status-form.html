@@ -1,0 +1,67 @@
+<p-toast />
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="page-card">
+    <div class="page-toolbar">
+      <h1 class="page-toolbar__title">{{ isEdit() ? '編輯發布狀態' : '新增發布狀態' }}</h1>
+      <span class="page-toolbar__spacer"></span>
+      <p-button
+        label="取消"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        type="button"
+        (onClick)="cancel()"
+      />
+      <p-button label="儲存" icon="pi pi-check" severity="success" type="submit" [loading]="saving()" />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="page-card text-muted">載入中…</div>
+  } @else {
+    <div class="page-card">
+      <h2 class="section-title">發布狀態資料</h2>
+
+      <div class="form-field">
+        <label>主代碼 <span class="required">*</span></label>
+        <p-inputNumber
+          class="full-width"
+          formControlName="pkid"
+          [useGrouping]="false"
+          [min]="1"
+          [max]="255"
+          placeholder="請輸入主代碼（1–255）"
+        />
+        @if (isEdit()) {
+          <small class="text-muted">主代碼為主鍵，不可修改</small>
+        } @else if (invalid('pkid')) {
+          <small class="field-error">主代碼為必填，且須介於 1–255</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>狀態說明 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="description" maxlength="50" />
+        @if (invalid('description')) {
+          <small class="field-error">狀態說明為必填</small>
+        }
+      </div>
+
+      <div class="form-field form-field--switch">
+        <p-toggleswitch formControlName="isDraft" inputId="isDraft" />
+        <label for="isDraft">草稿</label>
+      </div>
+
+      <div class="form-field form-field--switch">
+        <p-toggleswitch formControlName="isPublished" inputId="isPublished" />
+        <label for="isPublished">已發布</label>
+      </div>
+
+      <div class="form-field form-field--switch">
+        <p-toggleswitch formControlName="isDiscontinued" inputId="isDiscontinued" />
+        <label for="isDiscontinued">已停用</label>
+      </div>
+    </div>
+  }
+</form>

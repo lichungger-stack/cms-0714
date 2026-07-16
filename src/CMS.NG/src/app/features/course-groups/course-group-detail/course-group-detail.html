@@ -1,0 +1,25 @@
+<div class="page-card">
+  <div class="page-toolbar">
+    <h1 class="page-toolbar__title">檢視課程群組</h1>
+    <span class="page-toolbar__spacer"></span>
+    <p-button label="返回" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="back()" />
+    <p-button label="編輯" icon="pi pi-pencil" severity="info" (onClick)="edit()" />
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="page-card text-muted">載入中…</div>
+} @else if (courseGroup(); as g) {
+  <div class="page-card">
+    <h2 class="section-title">課程群組資料</h2>
+    <dl class="detail-grid">
+      <dt>主代碼</dt>
+      <dd>{{ g.pkid }}</dd>
+
+      <dt>群組說明</dt>
+      <dd>{{ g.description }}</dd>
+    </dl>
+  </div>
+} @else {
+  <div class="page-card text-muted">查無此課程群組</div>
+}

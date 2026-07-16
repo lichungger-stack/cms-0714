@@ -1,0 +1,66 @@
+// The inline panel sits inside a board cell and is outlined so it reads as a modal-in-place,
+// matching ui-update.spec.png / ui-new.spec.png.
+.promo-form {
+  border: 2px solid #111;
+  background: #fff;
+  padding: 0.75rem 1rem;
+  margin: 0.25rem 0;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+
+    &--stacked {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.15rem;
+    }
+  }
+
+  &__label {
+    flex: 0 0 7rem;
+    font-size: 0.85rem;
+    color: #1f4e79;
+  }
+
+  &__control {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__error {
+    display: block;
+    margin: 0 0 0.35rem 7.75rem;
+    color: #b00020;
+    font-size: 0.75rem;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  // Save / Cancel render as the reference's plain underlined links, not PrimeNG buttons.
+  &__action {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #1f4e79;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.85rem;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+:host ::ng-deep .promo-form__control input {
+  width: 100%;
+}

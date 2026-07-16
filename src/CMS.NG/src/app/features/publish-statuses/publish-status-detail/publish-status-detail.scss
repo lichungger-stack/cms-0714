@@ -1,0 +1,21 @@
+.detail-grid {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.6rem 1rem;
+  margin: 0;
+  align-items: center;
+
+  dt {
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  dd {
+    margin: 0;
+    color: #1f2a44;
+  }
+}
+
+.text-center {
+  text-align: center;
+}

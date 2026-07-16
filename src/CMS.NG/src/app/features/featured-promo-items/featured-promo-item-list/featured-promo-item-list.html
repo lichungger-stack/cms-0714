@@ -1,0 +1,106 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="promo-board">
+  <!-- TrainingCenter tabs: label = Name, value = pkid. -->
+  <div class="promo-board__tabs" role="tablist">
+    @for (center of centers(); track center.pkid) {
+      <button
+        type="button"
+        role="tab"
+        class="promo-board__tab"
+        [class.promo-board__tab--active]="activeCenterPkid() === center.pkid"
+        [attr.aria-selected]="activeCenterPkid() === center.pkid"
+        (click)="selectCenter(center.pkid)"
+      >
+        {{ center.name }}
+      </button>
+    }
+  </div>
+
+  <!-- One-week navigator, Monday to Sunday. -->
+  <div class="promo-board__week">
+    <button type="button" class="promo-board__week-nav" (click)="prevWeek()" data-testid="prev-week">
+      &lt;&lt;--
+    </button>
+    <span class="promo-board__week-label" data-testid="week-label">{{ weekLabel() }}</span>
+    <button type="button" class="promo-board__week-nav" (click)="nextWeek()" data-testid="next-week">
+      --&gt;&gt;
+    </button>
+  </div>
+
+  @for (day of board(); track day.iso) {
+    <div class="promo-board__day">
+      <div class="promo-board__day-header">{{ day.header }}</div>
+
+      @for (cell of day.cells; track cell.slot) {
+        @if (isEditing(cell)) {
+          <div class="promo-board__row promo-board__row--editing">
+            <span class="promo-board__slot">{{ cell.slot }}</span>
+            <app-featured-promo-item-form
+              class="promo-board__form"
+              [scheduleOn]="cell.iso"
+              [trainingCenterPkid]="activeCenterPkid()!"
+              [slot]="cell.slot"
+              [item]="editing()!.item"
+              [seed]="editing()!.seed"
+              (saved)="onSaved($event)"
+              (cancelled)="onCancelled()"
+              (failed)="onFailed($event)"
+            />
+          </div>
+        } @else {
+          <div class="promo-board__row">
+            <span class="promo-board__slot">{{ cell.slot }}</span>
+
+            @if (cell.item; as item) {
+              <button
+                type="button"
+                class="promo-board__action"
+                (click)="moveDown(item)"
+                title="下移一個順序"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                class="promo-board__action"
+                (click)="moveUp(item)"
+                title="上移一個順序"
+              >
+                --
+              </button>
+              <button type="button" class="promo-board__action" (click)="edit(cell)">Edit</button>
+              <button type="button" class="promo-board__action" (click)="copy(item)">Copy</button>
+              <button type="button" class="promo-board__action" (click)="remove(item)">
+                Delete
+              </button>
+
+              <span class="promo-board__field">{{ item.promoCode }}</span>
+              <span class="promo-board__field">{{ item.topic }}</span>
+              <span class="promo-board__field promo-board__field--wide">{{ item.description }}</span>
+            } @else {
+              <!-- Empty cell: New via Edit, plus Paste once something has been copied. -->
+              <span class="promo-board__action-spacer"></span>
+              <span class="promo-board__action-spacer"></span>
+              <button type="button" class="promo-board__action" (click)="edit(cell)">Edit</button>
+              <button
+                type="button"
+                class="promo-board__action"
+                [disabled]="!clipboard()"
+                (click)="paste(cell)"
+              >
+                Paste
+              </button>
+              <span class="promo-board__action-spacer"></span>
+
+              <span class="promo-board__field promo-board__field--empty"></span>
+              <span class="promo-board__field promo-board__field--empty"></span>
+              <span class="promo-board__field promo-board__field--wide promo-board__field--empty"></span>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

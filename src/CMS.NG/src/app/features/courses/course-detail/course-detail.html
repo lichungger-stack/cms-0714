@@ -1,0 +1,161 @@
+<div class="page-card">
+  <div class="page-toolbar">
+    <h1 class="page-toolbar__title">檢視課程</h1>
+    <span class="page-toolbar__spacer"></span>
+    <p-button label="返回" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" (onClick)="back()" />
+    <p-button label="編輯" icon="pi pi-pencil" severity="info" (onClick)="edit()" />
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="page-card text-muted">載入中…</div>
+} @else if (course(); as c) {
+  <div class="page-card">
+    <h2 class="section-title">基本資料</h2>
+    <div class="basic-layout">
+    <dl class="detail-grid">
+      <dt>主代碼</dt>
+      <dd>{{ c.pkid }}</dd>
+
+      <dt>顯示順序</dt>
+      <dd>{{ c.displayOrder }}</dd>
+
+      <dt>簡介代碼</dt>
+      <dd>{{ c.courseId }}</dd>
+
+      <dt>科目代碼</dt>
+      <dd>{{ c.prodCourseId }}</dd>
+
+      <dt>課程名稱</dt>
+      <dd>{{ c.title }}</dd>
+
+      <dt>正式課程名稱</dt>
+      <dd>{{ c.officialTitle || '—' }}</dd>
+
+      <dt>友善網址</dt>
+      <dd>{{ c.friendlyUrl }}</dd>
+
+      <dt>原廠</dt>
+      <dd>
+        <a class="link" [routerLink]="['/partners', c.partnerPkid]">{{ c.partnerName }}</a>
+      </dd>
+
+      <dt>課程群組</dt>
+      <dd>
+        @if (c.courseGroupPkid !== null) {
+          <a class="link" [routerLink]="['/course-groups', c.courseGroupPkid]">
+            {{ c.courseGroupDescription }}
+          </a>
+        } @else {
+          <span class="text-muted">—</span>
+        }
+      </dd>
+
+      <dt>上架狀態</dt>
+      <dd>
+        <a class="link" [routerLink]="['/publish-statuses', c.publishStatusPkid]">
+          {{ c.publishStatusDescription }}
+        </a>
+      </dd>
+
+      <dt>上架日期</dt>
+      <dd>{{ c.scheduleOn | date: 'yyyy/MM/dd' }}</dd>
+
+      <dt>下架日期</dt>
+      <dd>{{ c.scheduleOff | date: 'yyyy/MM/dd' }}</dd>
+
+      <dt>時數</dt>
+      <dd>{{ c.hour }}</dd>
+
+      <dt>定價</dt>
+      <dd>{{ c.listPrice | number: '1.0-0' }}</dd>
+
+      <dt>點數</dt>
+      <dd>{{ c.learningCredit | number: '1.1-1' }}</dd>
+
+      <dt>允許重聽</dt>
+      <dd>{{ c.canRepeat ? '是' : '否' }}</dd>
+    </dl>
+
+      <figure class="qr-block">
+        @if (qrDataUrl(); as src) {
+          <img
+            class="qr-block__img"
+            [src]="src"
+            [alt]="'課程 ' + c.courseId + ' QR Code'"
+            width="200"
+            height="200"
+          />
+        } @else {
+          <div class="qr-block__img qr-block__img--pending"></div>
+        }
+        <figcaption class="qr-block__title">{{ c.courseId }}</figcaption>
+        <p-button
+          label="下載 QR Code"
+          icon="pi pi-download"
+          severity="secondary"
+          [outlined]="true"
+          [disabled]="!qrDataUrl()"
+          (onClick)="downloadQr()"
+        />
+      </figure>
+    </div>
+  </div>
+
+  <div class="page-card">
+    <h2 class="section-title">認證</h2>
+    @if (certificationLabels().length) {
+      <div class="chip-list">
+        @for (label of certificationLabels(); track label) {
+          <p-tag [value]="label" severity="info" />
+        }
+      </div>
+    } @else {
+      <span class="text-muted">未指定認證</span>
+    }
+  </div>
+
+  <div class="page-card">
+    <h2 class="section-title">職務類別</h2>
+    @if (jobCategoryLabels().length) {
+      <div class="chip-list">
+        @for (label of jobCategoryLabels(); track label) {
+          <p-tag [value]="label" severity="success" />
+        }
+      </div>
+    } @else {
+      <span class="text-muted">未指定職務類別</span>
+    }
+  </div>
+
+  <div class="page-card">
+    <h2 class="section-title">課程內容</h2>
+    <dl class="detail-grid">
+      <dt>教材</dt>
+      <dd class="preserve-lines">{{ c.material || '—' }}</dd>
+
+      <dt>課程目標</dt>
+      <dd class="preserve-lines">{{ c.objective || '—' }}</dd>
+
+      <dt>適合對象</dt>
+      <dd class="preserve-lines">{{ c.target || '—' }}</dd>
+
+      <dt>先備知識</dt>
+      <dd class="preserve-lines">{{ c.prerequisites || '—' }}</dd>
+
+      <dt>課程大綱</dt>
+      <dd class="preserve-lines">{{ c.outline || '—' }}</dd>
+
+      <dt>考試／認證說明</dt>
+      <dd class="preserve-lines">{{ c.towardCertOrExam || '—' }}</dd>
+
+      <dt>備註</dt>
+      <dd class="preserve-lines">{{ c.note || '—' }}</dd>
+
+      <dt>其他資訊</dt>
+      <dd class="preserve-lines">{{ c.otherInfo || '—' }}</dd>
+    </dl>
+  </div>
+} @else {
+  <div class="page-card text-muted">查無此課程</div>
+}

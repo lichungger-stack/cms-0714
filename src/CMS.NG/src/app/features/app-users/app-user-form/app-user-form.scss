@@ -1,0 +1,28 @@
+:host ::ng-deep {
+  .full-width,
+  .p-multiselect {
+    width: 100%;
+  }
+
+  // Wrap the selected-role chips instead of overflowing.
+  .p-multiselect-label {
+    white-space: normal;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+
+.form-field--switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  label {
+    margin: 0;
+  }
+}
+
+.text-muted {
+  color: #94a3b8;
+}

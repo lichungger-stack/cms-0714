@@ -1,0 +1,77 @@
+<div class="layout" [class.layout--collapsed]="collapsed()">
+  <aside class="layout-sidebar">
+    <div class="sidebar-header">
+      <a class="app-logo">
+        <span class="app-logo__mark"><i class="pi pi-box"></i></span>
+        <span class="app-logo__text" [hidden]="collapsed()">UWA</span>
+      </a>
+      <button
+        type="button"
+        class="sidebar-toggle"
+        (click)="toggleCollapsed()"
+        aria-label="Toggle sidebar"
+      >
+        <i class="pi" [class.pi-angle-left]="!collapsed()" [class.pi-angle-right]="collapsed()"></i>
+      </button>
+    </div>
+
+    <div class="layout-menu-container">
+      <ul class="layout-menu">
+        <li class="menu-section" [hidden]="collapsed()">選單 MENU</li>
+
+        @for (group of groups(); track group.label) {
+          <li class="layout-menuitem">
+            <a
+              class="menu-link"
+              [class.menu-link--open]="group.expanded && group.items.length"
+              (click)="toggleGroup(group)"
+            >
+              <i class="menu-link__icon" [class]="group.icon"></i>
+              <span class="menu-link__text" [hidden]="collapsed()">{{ group.label }}</span>
+              @if (group.items.length && !collapsed()) {
+                <i
+                  class="menu-link__toggler pi pi-angle-down"
+                  [class.menu-link__toggler--rotated]="group.expanded"
+                ></i>
+              }
+            </a>
+
+            @if (group.items.length && group.expanded && !collapsed()) {
+              <ul class="layout-submenu">
+                @for (item of group.items; track item.label) {
+                  <li>
+                    <a
+                      class="menu-link menu-link--sub"
+                      [routerLink]="item.route"
+                      routerLinkActive="menu-link--active"
+                    >
+                      <i class="menu-link__icon" [class]="item.icon"></i>
+                      <span class="menu-link__text">{{ item.label }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </aside>
+
+  <div class="layout-main">
+    <header class="layout-topbar">
+      <a class="topbar-user" routerLink="/profile" title="個人資料 My Profile">
+        <i class="pi pi-user topbar-user__avatar"></i>
+        <span class="topbar-user__name">{{ userName() }}</span>
+      </a>
+      <button type="button" class="topbar-logout" (click)="logout()">
+        <i class="pi pi-sign-out"></i>
+        <span>登出 Logout</span>
+      </button>
+    </header>
+
+    <main class="layout-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

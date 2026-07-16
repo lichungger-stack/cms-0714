@@ -8,9 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Lets the test project reach `internal` members that exist to be pinned but not published:
+         AppUserRepository.DefaultPasswordHashFrom is the SysConfig-JSON-to-hash rule, split out of
+         the surrounding SQL precisely so it can be tested without a database. Widening it to public
+         would put it on the repository's API surface to serve a test. -->
+    <InternalsVisibleTo Include="CMS.API.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+    <!-- 8.0.1 matches what Microsoft.AspNetCore.Authentication.JwtBearer 9.0.0 pulls in via
+         Microsoft.IdentityModel.Protocols.OpenIdConnect; pinning 7.5.0 here is a NU1605 downgrade. -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />
   </ItemGroup>
 
 </Project>

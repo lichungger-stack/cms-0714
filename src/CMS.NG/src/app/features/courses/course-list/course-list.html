@@ -1,0 +1,489 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="page-card">
+  <div class="page-toolbar">
+    <h1 class="page-toolbar__title">課程 Course</h1>
+    <span class="page-toolbar__subtitle">訓練課程主資料</span>
+    <span class="page-toolbar__spacer"></span>
+    <p-button
+      label="搜尋條件"
+      icon="pi pi-filter"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="filterOpen.set(true)"
+    />
+    <p-button label="新增" icon="pi pi-plus" severity="success" (onClick)="add()" />
+  </div>
+</div>
+
+<div class="page-card">
+  <p-table
+    [value]="courses()"
+    [loading]="loading()"
+    [paginator]="true"
+    [rows]="rows"
+    [first]="first"
+    [rowsPerPageOptions]="[10, 20, 50]"
+    [sortField]="sortField"
+    [sortOrder]="sortOrder"
+    (onPage)="onPage($event)"
+    (onSort)="onSort($event)"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first}–{last} 筆，共 {totalRecords} 筆"
+    paginatorPosition="top"
+    dataKey="pkid"
+    styleClass="p-datatable-sm p-datatable-gridlines"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="pkid" style="width: 6rem">主代碼 <p-sortIcon field="pkid" /></th>
+        <th pSortableColumn="displayOrder" style="width: 7rem" class="text-center">
+          顯示順序 <p-sortIcon field="displayOrder" />
+        </th>
+        <th pSortableColumn="courseId" style="width: 9rem">
+          簡介代碼 <p-sortIcon field="courseId" />
+        </th>
+        <th pSortableColumn="prodCourseId" style="width: 9rem">
+          科目代碼 <p-sortIcon field="prodCourseId" />
+        </th>
+        <th pSortableColumn="title">課程名稱 <p-sortIcon field="title" /></th>
+        <th pSortableColumn="partnerName" style="width: 10rem">
+          原廠 <p-sortIcon field="partnerName" />
+        </th>
+        <th pSortableColumn="courseGroupDescription" style="width: 10rem">
+          課程群組 <p-sortIcon field="courseGroupDescription" />
+        </th>
+        <th pSortableColumn="publishStatusDescription" style="width: 8rem">
+          上架狀態 <p-sortIcon field="publishStatusDescription" />
+        </th>
+        <th pSortableColumn="scheduleOn" style="width: 8rem">
+          上架日期 <p-sortIcon field="scheduleOn" />
+        </th>
+        <th pSortableColumn="scheduleOff" style="width: 8rem">
+          下架日期 <p-sortIcon field="scheduleOff" />
+        </th>
+        <th pSortableColumn="hour" style="width: 6rem" class="text-center">
+          時數 <p-sortIcon field="hour" />
+        </th>
+        <th pSortableColumn="listPrice" style="width: 7rem" class="text-right">
+          定價 <p-sortIcon field="listPrice" />
+        </th>
+        <th pSortableColumn="learningCredit" style="width: 6rem" class="text-right">
+          點數 <p-sortIcon field="learningCredit" />
+        </th>
+        <th pSortableColumn="canRepeat" style="width: 7rem" class="text-center">
+          允許重聽 <p-sortIcon field="canRepeat" />
+        </th>
+        <th style="width: 9rem" class="text-center">操作</th>
+      </tr>
+    </ng-template>
+
+    <!--
+      In-place editing: every data column is editable on double-click except the three read-only
+      ones — 主代碼 (PK), 原廠 and 課程群組 (FK labels), which keep their plain / linked display.
+      `editable-cell` marks a cell as double-clickable; the editor commits on blur.
+    -->
+    <ng-template pTemplate="body" let-course>
+      <tr>
+        <td>{{ course.pkid }}</td>
+
+        <td class="text-center editable-cell" (dblclick)="startEdit(course, 'displayOrder')">
+          @if (isEditing(course, 'displayOrder')) {
+            <p-inputnumber
+              [(ngModel)]="editValue"
+              [useGrouping]="false"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitEdit(course, 'displayOrder')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.displayOrder }}
+          }
+        </td>
+
+        <td class="editable-cell" (dblclick)="startEdit(course, 'courseId')">
+          @if (isEditing(course, 'courseId')) {
+            <input
+              pInputText
+              class="cell-editor"
+              [(ngModel)]="editValue"
+              [pAutoFocus]="true"
+              (blur)="commitEdit(course, 'courseId')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.courseId }}
+          }
+        </td>
+
+        <td class="editable-cell" (dblclick)="startEdit(course, 'prodCourseId')">
+          @if (isEditing(course, 'prodCourseId')) {
+            <input
+              pInputText
+              class="cell-editor"
+              [(ngModel)]="editValue"
+              [pAutoFocus]="true"
+              (blur)="commitEdit(course, 'prodCourseId')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.prodCourseId }}
+          }
+        </td>
+
+        <td class="editable-cell" (dblclick)="startEdit(course, 'title')">
+          @if (isEditing(course, 'title')) {
+            <input
+              pInputText
+              class="cell-editor"
+              [(ngModel)]="editValue"
+              [pAutoFocus]="true"
+              (blur)="commitEdit(course, 'title')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.title }}
+          }
+        </td>
+
+        <td>
+          <a class="link" [routerLink]="['/partners', course.partnerPkid]">{{ course.partnerName }}</a>
+        </td>
+        <td>
+          @if (course.courseGroupPkid !== null) {
+            <a class="link" [routerLink]="['/course-groups', course.courseGroupPkid]">
+              {{ course.courseGroupDescription }}
+            </a>
+          } @else {
+            <span class="text-muted">—</span>
+          }
+        </td>
+
+        <td class="editable-cell" (dblclick)="startEdit(course, 'publishStatusPkid')">
+          @if (isEditing(course, 'publishStatusPkid')) {
+            <!-- Blur is guarded + the commit runs on (onHide): see commitFromOverlay(). -->
+            <p-select
+              #statusEditor
+              [(ngModel)]="editValue"
+              [options]="publishStatuses()"
+              optionLabel="description"
+              optionValue="pkid"
+              appendTo="body"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitFromOverlay(statusEditor, course, 'publishStatusPkid')"
+              (onHide)="commitEdit(course, 'publishStatusPkid')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.publishStatusDescription }}
+          }
+        </td>
+
+        <td class="editable-cell" (dblclick)="startEdit(course, 'scheduleOn')">
+          @if (isEditing(course, 'scheduleOn')) {
+            <!-- Blur is guarded + the commit runs on (onClose): see commitFromOverlay(). -->
+            <p-datepicker
+              #onEditor
+              [(ngModel)]="editValue"
+              dateFormat="yy/mm/dd"
+              appendTo="body"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitFromOverlay(onEditor, course, 'scheduleOn')"
+              (onClose)="commitEdit(course, 'scheduleOn')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.scheduleOn | date: 'yyyy/MM/dd' }}
+          }
+        </td>
+
+        <td class="editable-cell" (dblclick)="startEdit(course, 'scheduleOff')">
+          @if (isEditing(course, 'scheduleOff')) {
+            <!-- Blur is guarded + the commit runs on (onClose): see commitFromOverlay(). -->
+            <p-datepicker
+              #offEditor
+              [(ngModel)]="editValue"
+              dateFormat="yy/mm/dd"
+              appendTo="body"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitFromOverlay(offEditor, course, 'scheduleOff')"
+              (onClose)="commitEdit(course, 'scheduleOff')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.scheduleOff | date: 'yyyy/MM/dd' }}
+          }
+        </td>
+
+        <td class="text-center editable-cell" (dblclick)="startEdit(course, 'hour')">
+          @if (isEditing(course, 'hour')) {
+            <p-inputnumber
+              [(ngModel)]="editValue"
+              [min]="0"
+              [useGrouping]="false"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitEdit(course, 'hour')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.hour }}
+          }
+        </td>
+
+        <td class="text-right editable-cell" (dblclick)="startEdit(course, 'listPrice')">
+          @if (isEditing(course, 'listPrice')) {
+            <p-inputnumber
+              [(ngModel)]="editValue"
+              [min]="0"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitEdit(course, 'listPrice')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.listPrice | number: '1.0-0' }}
+          }
+        </td>
+
+        <td class="text-right editable-cell" (dblclick)="startEdit(course, 'learningCredit')">
+          @if (isEditing(course, 'learningCredit')) {
+            <p-inputnumber
+              [(ngModel)]="editValue"
+              [min]="0"
+              [minFractionDigits]="1"
+              [maxFractionDigits]="1"
+              styleClass="cell-editor"
+              [pAutoFocus]="true"
+              (onBlur)="commitEdit(course, 'learningCredit')"
+              (keyup.escape)="cancelEdit()"
+            />
+            @if (editError(); as err) {
+              <small class="cell-error">{{ err }}</small>
+            }
+          } @else {
+            {{ course.learningCredit | number: '1.1-1' }}
+          }
+        </td>
+
+        <td class="text-center editable-cell" (dblclick)="startEdit(course, 'canRepeat')">
+          @if (isEditing(course, 'canRepeat')) {
+            <p-checkbox
+              [(ngModel)]="editValue"
+              [binary]="true"
+              [pAutoFocus]="true"
+              (onBlur)="commitEdit(course, 'canRepeat')"
+              (keyup.escape)="cancelEdit()"
+            />
+          } @else {
+            <i
+              class="pi"
+              [class.pi-check]="course.canRepeat"
+              [class.text-success]="course.canRepeat"
+              [class.pi-times]="!course.canRepeat"
+              [class.text-muted]="!course.canRepeat"
+            ></i>
+          }
+        </td>
+        <td class="text-center actions">
+          <p-button
+            icon="pi pi-eye"
+            severity="secondary"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="檢視"
+            (onClick)="view(course)"
+          />
+          <p-button
+            icon="pi pi-pencil"
+            severity="info"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="編輯"
+            (onClick)="edit(course)"
+          />
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="刪除"
+            (onClick)="remove(course)"
+          />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="15" class="text-center text-muted" style="padding: 2rem">查無資料</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-drawer
+  [visible]="filterOpen()"
+  (visibleChange)="filterOpen.set($event)"
+  header="搜尋條件"
+  position="right"
+  styleClass="filter-drawer"
+>
+  <div class="form-field">
+    <label>關鍵字</label>
+    <input
+      pInputText
+      class="full-width"
+      [(ngModel)]="filter.keyword"
+      placeholder="課程名稱 / 正式名稱 / 簡介代碼 / 科目代碼 / 友善網址"
+      (keyup.enter)="applyFilter()"
+    />
+  </div>
+
+  <div class="form-field">
+    <label>原廠</label>
+    <p-select
+      class="full-width"
+      [(ngModel)]="filter.partnerPkid"
+      [options]="partners()"
+      optionLabel="name"
+      optionValue="pkid"
+      placeholder="全部"
+      [showClear]="true"
+      [filter]="true"
+      filterBy="name"
+      appendTo="body"
+      styleClass="full-width"
+    />
+  </div>
+
+  <div class="form-field">
+    <label>課程群組</label>
+    <p-select
+      class="full-width"
+      [(ngModel)]="filter.courseGroupPkid"
+      [options]="courseGroups()"
+      optionLabel="description"
+      optionValue="pkid"
+      placeholder="全部"
+      [showClear]="true"
+      [filter]="true"
+      filterBy="description"
+      appendTo="body"
+      styleClass="full-width"
+    />
+  </div>
+
+  <div class="form-field">
+    <label>上架狀態</label>
+    <p-select
+      class="full-width"
+      [(ngModel)]="filter.publishStatusPkid"
+      [options]="publishStatuses()"
+      optionLabel="description"
+      optionValue="pkid"
+      placeholder="全部"
+      [showClear]="true"
+      appendTo="body"
+      styleClass="full-width"
+    />
+  </div>
+
+  <div class="form-field">
+    <label>上架日期</label>
+    <div class="date-range">
+      <p-datepicker
+        [(ngModel)]="scheduleOnFrom"
+        dateFormat="yy/mm/dd"
+        placeholder="起"
+        [showButtonBar]="true"
+        appendTo="body"
+        styleClass="full-width"
+      />
+      <span class="date-range__sep">～</span>
+      <p-datepicker
+        [(ngModel)]="scheduleOnTo"
+        dateFormat="yy/mm/dd"
+        placeholder="迄"
+        [showButtonBar]="true"
+        appendTo="body"
+        styleClass="full-width"
+      />
+    </div>
+  </div>
+
+  <div class="form-field">
+    <label>下架日期</label>
+    <div class="date-range">
+      <p-datepicker
+        [(ngModel)]="scheduleOffFrom"
+        dateFormat="yy/mm/dd"
+        placeholder="起"
+        [showButtonBar]="true"
+        appendTo="body"
+        styleClass="full-width"
+      />
+      <span class="date-range__sep">～</span>
+      <p-datepicker
+        [(ngModel)]="scheduleOffTo"
+        dateFormat="yy/mm/dd"
+        placeholder="迄"
+        [showButtonBar]="true"
+        appendTo="body"
+        styleClass="full-width"
+      />
+    </div>
+  </div>
+
+  <div class="form-field">
+    <label>允許重聽</label>
+    <p-select
+      class="full-width"
+      [(ngModel)]="filter.canRepeat"
+      [options]="repeatOptions"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="全部"
+      [showClear]="true"
+      appendTo="body"
+      styleClass="full-width"
+    />
+  </div>
+
+  <div class="drawer-actions">
+    <p-button label="清除" icon="pi pi-times" severity="secondary" [outlined]="true" (onClick)="clearFilter()" />
+    <p-button label="套用" icon="pi pi-check" (onClick)="applyFilter()" />
+  </div>
+</p-drawer>

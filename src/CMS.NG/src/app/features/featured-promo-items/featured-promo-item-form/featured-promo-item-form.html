@@ -1,0 +1,63 @@
+<form class="promo-form" [formGroup]="form" (ngSubmit)="save()">
+  <div class="promo-form__row">
+    <label class="promo-form__label" for="promoCode">PromoCode:</label>
+    <p-autoComplete
+      inputId="promoCode"
+      formControlName="promo"
+      [suggestions]="suggestions()"
+      (completeMethod)="search($event)"
+      (onSelect)="onPromoSelected($event)"
+      optionLabel="promoCode"
+      [forceSelection]="true"
+      [minLength]="1"
+      appendTo="body"
+      styleClass="promo-form__control"
+      placeholder="輸入活動代碼"
+    />
+  </div>
+  @if (invalid('promo')) {
+    <small class="promo-form__error">請從清單選擇一個 PromoCode</small>
+  }
+
+  <div class="promo-form__row">
+    <label class="promo-form__label" for="topic">Topic:</label>
+    <input
+      pInputText
+      id="topic"
+      formControlName="topic"
+      class="promo-form__control"
+      maxlength="100"
+    />
+  </div>
+  @if (invalid('topic')) {
+    <small class="promo-form__error">主題為必填（最多 100 字）</small>
+  }
+
+  <div class="promo-form__row promo-form__row--stacked">
+    <label class="promo-form__label" for="description">Description:</label>
+    <input
+      pInputText
+      id="description"
+      formControlName="description"
+      class="promo-form__control"
+      maxlength="300"
+    />
+  </div>
+  @if (invalid('description')) {
+    <small class="promo-form__error">說明為必填（最多 300 字）</small>
+  }
+
+  <div class="promo-form__actions">
+    <button
+      type="submit"
+      class="promo-form__action"
+      [disabled]="saving()"
+      data-testid="save"
+    >
+      Save
+    </button>
+    <button type="button" class="promo-form__action" (click)="cancel()" data-testid="cancel">
+      Cancel
+    </button>
+  </div>
+</form>

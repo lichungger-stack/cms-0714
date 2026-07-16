@@ -1,0 +1,57 @@
+<div class="login-page">
+  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="login-card__brand">
+      <span class="login-card__mark"><i class="pi pi-box"></i></span>
+      <span class="login-card__brand-text">UWA</span>
+    </div>
+
+    <h1 class="login-card__title">登入 Login</h1>
+    <p class="login-card__subtitle">請輸入您的帳號與密碼</p>
+
+    @if (error()) {
+      <div class="login-card__error" role="alert">
+        <i class="pi pi-exclamation-circle"></i>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="form-field">
+      <label for="userId">帳號 UserId</label>
+      <input
+        pInputText
+        id="userId"
+        class="full-width"
+        formControlName="userId"
+        autocomplete="username"
+        placeholder="請輸入帳號"
+      />
+      @if (form.controls.userId.invalid && form.controls.userId.touched) {
+        <small class="field-error">帳號為必填</small>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="password">密碼 Password</label>
+      <p-password
+        inputId="password"
+        formControlName="password"
+        styleClass="full-width"
+        [inputStyleClass]="'full-width'"
+        [feedback]="false"
+        [toggleMask]="true"
+        placeholder="請輸入密碼"
+      />
+      @if (form.controls.password.invalid && form.controls.password.touched) {
+        <small class="field-error">密碼為必填</small>
+      }
+    </div>
+
+    <p-button
+      label="登入"
+      icon="pi pi-sign-in"
+      type="submit"
+      styleClass="full-width"
+      [loading]="submitting()"
+    />
+  </form>
+</div>

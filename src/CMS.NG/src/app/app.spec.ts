@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 
+// The sidebar/brand assertions that used to live here moved to core/layout/shell/shell.spec.ts —
+// App is only a router outlet now, so the chrome is no longer its to render.
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -15,12 +17,13 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the UWA brand and the Admin nav group', () => {
+  it('renders only an outlet, so an unauthenticated route draws no app chrome', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('UWA');
-    expect(text).toContain('系統管理 Admin');
-    expect(text).toContain('角色 AppRole');
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('router-outlet')).toBeTruthy();
+    expect(host.querySelector('.layout-sidebar')).toBeNull();
+    expect(host.textContent?.trim()).toBe('');
   });
 });

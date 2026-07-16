@@ -1,0 +1,86 @@
+<p-toast />
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="page-card">
+    <div class="page-toolbar">
+      <h1 class="page-toolbar__title">{{ isEdit() ? '編輯合作廠商' : '新增合作廠商' }}</h1>
+      <span class="page-toolbar__spacer"></span>
+      <p-button
+        label="取消"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        type="button"
+        (onClick)="cancel()"
+      />
+      <p-button label="儲存" icon="pi pi-check" severity="success" type="submit" [loading]="saving()" />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="page-card text-muted">載入中…</div>
+  } @else {
+    <div class="page-card">
+      <h2 class="section-title">合作廠商資料</h2>
+
+      @if (isEdit()) {
+        <div class="form-field">
+          <label>主代碼</label>
+          <input pInputText class="full-width" [value]="pkid" disabled />
+          <small class="text-muted">主代碼為主鍵，不可修改</small>
+        </div>
+      }
+
+      <div class="form-field">
+        <label>廠商名稱 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="name" maxlength="50" />
+        @if (invalid('name')) {
+          <small class="field-error">廠商名稱為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>關鍵字 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="appKey" maxlength="10" />
+        @if (invalid('appKey')) {
+          <small class="field-error">關鍵字為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>廠商選單顯示名稱 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="nameOnPartnerMenu" maxlength="200" />
+        @if (invalid('nameOnPartnerMenu')) {
+          <small class="field-error">廠商選單顯示名稱為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>課程明細頁顯示名稱 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="nameOnCourseDetailPage" maxlength="50" />
+        @if (invalid('nameOnCourseDetailPage')) {
+          <small class="field-error">課程明細頁顯示名稱為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>顯示順序 <span class="required">*</span></label>
+        <p-inputNumber
+          class="full-width"
+          formControlName="displayOrder"
+          [useGrouping]="false"
+          placeholder="請輸入顯示順序"
+        />
+        @if (invalid('displayOrder')) {
+          <small class="field-error">顯示順序為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>圖片檔名</label>
+        <input pInputText class="full-width" formControlName="imageFilename" maxlength="50" />
+        <small class="text-muted">選填</small>
+      </div>
+    </div>
+  }
+</form>

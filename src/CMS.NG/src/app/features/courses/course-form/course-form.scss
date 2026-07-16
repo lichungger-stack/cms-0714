@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+// The action toolbar pins to the top of the scrollport — `.layout-content` in app.scss is the
+// scrolling ancestor, so it stays inside the content region and never overlaps the sidebar or
+// the sticky header. The wrapper carries the page background so the cards scrolling past are
+// hidden, and z-index keeps it above them (PrimeNG overlays use appendTo="body" and sit far
+// higher, so they are unaffected).
+.form-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--p-surface-100, #f1f5f9);
+  padding-bottom: 1.1rem;
+
+  // A scroll container clips at its padding box but sticks its children at the content box, so
+  // cards would still be visible in the strip of `.layout-content`'s padding-top above the
+  // pinned toolbar. Extend the background over it — the scrollport clips whatever overshoots,
+  // so this needs no exact padding value, only enough headroom to cover it.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 3rem;
+    background: inherit;
+  }
+
+  .page-card {
+    margin-bottom: 0;
+  }
+}
+
+:host ::ng-deep {
+  .full-width,
+  .p-inputnumber,
+  .p-inputnumber input,
+  .p-select,
+  .p-multiselect,
+  .p-datepicker,
+  .p-datepicker input {
+    width: 100%;
+  }
+
+  // N-N chips wrap instead of overflowing the control.
+  .p-multiselect-label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    white-space: normal;
+  }
+}
+
+.readonly-value {
+  padding: 0.4rem 0;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.text-muted {
+  color: #94a3b8;
+}

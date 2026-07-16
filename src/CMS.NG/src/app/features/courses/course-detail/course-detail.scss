@@ -1,0 +1,81 @@
+/* 基本資料: field list on the left, QR code parked to its right. */
+.basic-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+
+  .detail-grid {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.qr-block {
+  flex: 0 0 auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+
+  &__img {
+    display: block;
+    width: 200px;
+    height: 200px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  /* Placeholder that holds the layout while the PNG renders. */
+  &__img--pending {
+    background: #f8fafc;
+  }
+
+  &__title {
+    font-weight: 600;
+    color: #1f2a44;
+  }
+}
+
+@media (max-width: 900px) {
+  .basic-layout {
+    flex-direction: column;
+  }
+
+  .qr-block {
+    align-self: flex-start;
+  }
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.6rem 1rem;
+  margin: 0;
+  align-items: start;
+
+  dt {
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  dd {
+    margin: 0;
+    color: #1f2a44;
+  }
+}
+
+.preserve-lines {
+  white-space: pre-wrap;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.text-center {
+  text-align: center;
+}

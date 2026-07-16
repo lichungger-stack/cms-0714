@@ -1,0 +1,63 @@
+:host ::ng-deep {
+  .full-width {
+    width: 100%;
+  }
+}
+
+/* Read-only key field: still copyable, but visibly not an input to type in. */
+input[readonly] {
+  background: #f8fafc;
+  color: #64748b;
+  cursor: default;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.roles-note {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+
+  i {
+    margin-right: 0.3rem;
+  }
+}
+
+/* The policy message is one string with a newline between its Chinese and English halves (see
+   password-policy.util.ts) — the server sends it that way too, so render the break instead of
+   collapsing it. */
+.policy-message {
+  display: block;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+/* The server's rejection, above the password form — the same treatment as the login card's error,
+   since it means the same kind of thing: the credentials you gave were not accepted. */
+.password-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  white-space: pre-line;
+  line-height: 1.5;
+
+  i {
+    margin-top: 0.15rem;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}

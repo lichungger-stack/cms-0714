@@ -1,0 +1,139 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="page-card">
+  <div class="page-toolbar">
+    <h1 class="page-toolbar__title">使用者 AppUser</h1>
+    <span class="page-toolbar__subtitle">系統登入帳號</span>
+    <span class="page-toolbar__spacer"></span>
+    <p-button
+      label="搜尋條件"
+      icon="pi pi-filter"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="filterOpen.set(true)"
+    />
+    <p-button label="新增" icon="pi pi-plus" severity="success" (onClick)="add()" />
+  </div>
+</div>
+
+<div class="page-card">
+  <p-table
+    [value]="users()"
+    [loading]="loading()"
+    [paginator]="true"
+    [rows]="rows"
+    [first]="first"
+    [rowsPerPageOptions]="[10, 20, 50]"
+    [sortField]="sortField"
+    [sortOrder]="sortOrder"
+    (onPage)="onPage($event)"
+    (onSort)="onSort($event)"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first}–{last} 筆，共 {totalRecords} 筆"
+    paginatorPosition="top"
+    dataKey="userId"
+    styleClass="p-datatable-sm p-datatable-gridlines"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="pkid" style="width: 6rem">主代碼 <p-sortIcon field="pkid" /></th>
+        <th pSortableColumn="userId">使用者代碼 <p-sortIcon field="userId" /></th>
+        <th pSortableColumn="userName">使用者名稱 <p-sortIcon field="userName" /></th>
+        <th pSortableColumn="isActive" style="width: 7rem" class="text-center">
+          啟用 <p-sortIcon field="isActive" />
+        </th>
+        <th pSortableColumn="roleCount" style="width: 7rem" class="text-center">
+          角色數 <p-sortIcon field="roleCount" />
+        </th>
+        <th style="width: 9rem" class="text-center">操作</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td>{{ user.pkid }}</td>
+        <td>
+          <a class="link" (click)="view(user)">{{ user.userId }}</a>
+        </td>
+        <td>{{ user.userName }}</td>
+        <td class="text-center">
+          @if (user.isActive) {
+            <i class="pi pi-check-circle bool-yes"></i>
+          } @else {
+            <i class="pi pi-minus bool-no"></i>
+          }
+        </td>
+        <td class="text-center">{{ user.roleCount }}</td>
+        <td class="text-center actions">
+          <p-button
+            icon="pi pi-eye"
+            severity="secondary"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="檢視"
+            (onClick)="view(user)"
+          />
+          <p-button
+            icon="pi pi-pencil"
+            severity="info"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="編輯"
+            (onClick)="edit(user)"
+          />
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            [text]="true"
+            [rounded]="true"
+            pTooltip="刪除"
+            (onClick)="remove(user)"
+          />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center text-muted" style="padding: 2rem">查無資料</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-drawer
+  [visible]="filterOpen()"
+  (visibleChange)="filterOpen.set($event)"
+  header="搜尋條件"
+  position="right"
+  styleClass="filter-drawer"
+>
+  <div class="form-field">
+    <label>關鍵字</label>
+    <input
+      pInputText
+      class="full-width"
+      [(ngModel)]="filter.keyword"
+      placeholder="使用者代碼 / 使用者名稱"
+      (keyup.enter)="applyFilter()"
+    />
+  </div>
+
+  <div class="form-field">
+    <label>啟用狀態</label>
+    <p-select
+      class="full-width"
+      [(ngModel)]="filter.isActive"
+      [options]="activeOptions"
+      optionLabel="label"
+      optionValue="value"
+      appendTo="body"
+    />
+  </div>
+
+  <div class="drawer-actions">
+    <p-button label="清除" icon="pi pi-times" severity="secondary" [outlined]="true" (onClick)="clearFilter()" />
+    <p-button label="套用" icon="pi pi-check" (onClick)="applyFilter()" />
+  </div>
+</p-drawer>

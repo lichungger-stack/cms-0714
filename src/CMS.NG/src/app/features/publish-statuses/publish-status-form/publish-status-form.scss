@@ -1,0 +1,21 @@
+:host ::ng-deep {
+  .full-width,
+  .p-inputnumber,
+  .p-inputnumber input {
+    width: 100%;
+  }
+}
+
+.form-field--switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  label {
+    margin: 0;
+  }
+}
+
+.text-muted {
+  color: #94a3b8;
+}

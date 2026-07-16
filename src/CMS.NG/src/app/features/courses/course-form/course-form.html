@@ -1,0 +1,297 @@
+<p-toast />
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="form-toolbar">
+    <div class="page-card">
+      <div class="page-toolbar">
+        <h1 class="page-toolbar__title">{{ isEdit() ? '編輯課程' : '新增課程' }}</h1>
+        <span class="page-toolbar__spacer"></span>
+        <p-button
+          label="取消"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          (onClick)="cancel()"
+        />
+        <p-button label="儲存" icon="pi pi-check" severity="success" type="submit" [loading]="saving()" />
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="page-card text-muted">載入中…</div>
+  } @else {
+    <div class="page-card">
+      <h2 class="section-title">基本資料</h2>
+
+      @if (isEdit()) {
+        <div class="form-field">
+          <label>主代碼</label>
+          <div class="readonly-value">{{ pkidDisplay }}</div>
+          <small class="text-muted">主代碼為主鍵，不可修改</small>
+        </div>
+      }
+
+      <div class="form-field">
+        <label>課程名稱 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="title" maxlength="200" />
+        @if (invalid('title')) {
+          <small class="field-error">課程名稱為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>正式課程名稱</label>
+        <input pInputText class="full-width" formControlName="officialTitle" maxlength="300" />
+      </div>
+
+      <div class="form-field">
+        <label>簡介代碼 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="courseId" maxlength="50" />
+        @if (invalid('courseId')) {
+          <small class="field-error">簡介代碼為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>科目代碼 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="prodCourseId" maxlength="50" />
+        @if (invalid('prodCourseId')) {
+          <small class="field-error">科目代碼為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>友善網址 <span class="required">*</span></label>
+        <input pInputText class="full-width" formControlName="friendlyUrl" maxlength="100" />
+        @if (invalid('friendlyUrl')) {
+          <small class="field-error">友善網址為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>顯示順序 <span class="required">*</span></label>
+        <p-inputNumber class="full-width" formControlName="displayOrder" [useGrouping]="false" />
+        @if (invalid('displayOrder')) {
+          <small class="field-error">顯示順序為必填</small>
+        }
+      </div>
+    </div>
+
+    <div class="page-card">
+      <h2 class="section-title">分類與上架</h2>
+
+      <div class="form-field">
+        <label>原廠 <span class="required">*</span></label>
+        <p-select
+          class="full-width"
+          formControlName="partnerPkid"
+          [options]="partners()"
+          optionLabel="name"
+          optionValue="pkid"
+          placeholder="請選擇原廠"
+          [filter]="true"
+          filterBy="name"
+          appendTo="body"
+          styleClass="full-width"
+        />
+        @if (invalid('partnerPkid')) {
+          <small class="field-error">原廠為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>課程群組</label>
+        <p-select
+          class="full-width"
+          formControlName="courseGroupPkid"
+          [options]="courseGroups()"
+          optionLabel="description"
+          optionValue="pkid"
+          placeholder="無"
+          [showClear]="true"
+          [filter]="true"
+          filterBy="description"
+          appendTo="body"
+          styleClass="full-width"
+        />
+        <small class="text-muted">未指定時留空</small>
+      </div>
+
+      <div class="form-field">
+        <label>上架狀態 <span class="required">*</span></label>
+        <p-select
+          class="full-width"
+          formControlName="publishStatusPkid"
+          [options]="publishStatuses()"
+          optionLabel="description"
+          optionValue="pkid"
+          placeholder="請選擇上架狀態"
+          appendTo="body"
+          styleClass="full-width"
+        />
+        @if (invalid('publishStatusPkid')) {
+          <small class="field-error">上架狀態為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>上架日期 <span class="required">*</span></label>
+        <p-datepicker
+          class="full-width"
+          formControlName="scheduleOn"
+          dateFormat="yy/mm/dd"
+          [showButtonBar]="true"
+          appendTo="body"
+          styleClass="full-width"
+        />
+        @if (invalid('scheduleOn')) {
+          <small class="field-error">上架日期為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>下架日期 <span class="required">*</span></label>
+        <p-datepicker
+          class="full-width"
+          formControlName="scheduleOff"
+          dateFormat="yy/mm/dd"
+          [showButtonBar]="true"
+          appendTo="body"
+          styleClass="full-width"
+        />
+        @if (invalid('scheduleOff')) {
+          <small class="field-error">下架日期為必填</small>
+        } @else if (scheduleRangeInvalid) {
+          <small class="field-error">下架日期不可早於上架日期</small>
+        }
+      </div>
+    </div>
+
+    <div class="page-card">
+      <h2 class="section-title">時數與費用</h2>
+
+      <div class="form-field">
+        <label>時數 <span class="required">*</span></label>
+        <p-inputNumber class="full-width" formControlName="hour" [useGrouping]="false" [min]="0" />
+        @if (invalid('hour')) {
+          <small class="field-error">時數為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>定價 <span class="required">*</span></label>
+        <p-inputNumber
+          class="full-width"
+          formControlName="listPrice"
+          [minFractionDigits]="0"
+          [maxFractionDigits]="0"
+          [min]="0"
+        />
+        @if (invalid('listPrice')) {
+          <small class="field-error">定價為必填</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label>點數 <span class="required">*</span></label>
+        <p-inputNumber
+          class="full-width"
+          formControlName="learningCredit"
+          [minFractionDigits]="1"
+          [maxFractionDigits]="1"
+          [min]="0"
+        />
+        @if (invalid('learningCredit')) {
+          <small class="field-error">點數為必填</small>
+        }
+      </div>
+
+      <div class="form-field form-field--switch">
+        <p-toggleswitch formControlName="canRepeat" inputId="canRepeat" />
+        <label for="canRepeat">允許重聽</label>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <h2 class="section-title">認證</h2>
+      <p-multiSelect
+        class="full-width"
+        formControlName="certificationPkids"
+        [options]="certifications()"
+        optionLabel="label"
+        optionValue="pkid"
+        placeholder="選擇認證（可複選）"
+        [filter]="true"
+        filterBy="label"
+        [maxSelectedLabels]="9999"
+        appendTo="body"
+        display="chip"
+        styleClass="full-width"
+      />
+    </div>
+
+    <div class="page-card">
+      <h2 class="section-title">職務類別</h2>
+      <p-multiSelect
+        class="full-width"
+        formControlName="jobCategoryPkids"
+        [options]="jobCategories()"
+        optionLabel="description"
+        optionValue="pkid"
+        placeholder="選擇職務類別（可複選）"
+        [filter]="true"
+        filterBy="description"
+        [maxSelectedLabels]="9999"
+        appendTo="body"
+        display="chip"
+        styleClass="full-width"
+      />
+    </div>
+
+    <div class="page-card">
+      <h2 class="section-title">課程內容</h2>
+
+      <div class="form-field">
+        <label>教材</label>
+        <textarea pTextarea class="full-width" formControlName="material" rows="2" maxlength="500"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>課程目標</label>
+        <textarea pTextarea class="full-width" formControlName="objective" rows="4" maxlength="4000"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>適合對象</label>
+        <textarea pTextarea class="full-width" formControlName="target" rows="2" maxlength="500"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>先備知識</label>
+        <textarea pTextarea class="full-width" formControlName="prerequisites" rows="4" maxlength="4000"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>課程大綱</label>
+        <textarea pTextarea class="full-width" formControlName="outline" rows="8"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>考試／認證說明</label>
+        <textarea pTextarea class="full-width" formControlName="towardCertOrExam" rows="8"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>備註</label>
+        <textarea pTextarea class="full-width" formControlName="note" rows="3" maxlength="4000"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label>其他資訊</label>
+        <textarea pTextarea class="full-width" formControlName="otherInfo" rows="3" maxlength="4000"></textarea>
+      </div>
+    </div>
+  }
+</form>
