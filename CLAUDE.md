@@ -35,6 +35,23 @@ That table is the only index of `docs/` — add a doc, add a row. When trimming 
 rule into its doc first, then delete it here.** What's left is duplicated on purpose — each line is a
 trap you'd hit *before* knowing which doc to open. Every trap below is currently mirrored in a doc.
 
+## Worktrees
+
+Work may happen in a **git worktree** under `.claude/worktrees/<name>/` — an isolated checkout on its
+own branch, branched from `develop`. The main checkout stays at `C:\dev\cms` (PROJECT_ROOT) on its own
+branch; the two don't interfere.
+
+- **Run every command from the worktree dir — never `cd` to PROJECT_ROOT.** Confirm where you are with
+  `git rev-parse --show-toplevel` (should end in `.claude\worktrees\<name>`), the branch with
+  `git branch --show-current`, and the mapping with `git worktree list`.
+- **The branch is ahead of `develop`, not equal to it.** `develop` is an ancestor (`git merge-base
+  --is-ancestor develop HEAD`); `git log -1` shows the worktree's own latest commit, so it won't match
+  `develop`'s tip once any work lands. Check divergence with `git rev-list --left-right --count
+  develop...HEAD`.
+- **The git stash stack is shared across all worktrees and the main checkout** — never bare `git stash`
+  / `git stash pop` (you could pop another session's work). Prefer a throwaway WIP commit; if you must
+  stash, use `git stash push -u -m "<unique-tag>"` and `apply` a captured SHA, never `pop`.
+
 ## Layout
 
 ```
