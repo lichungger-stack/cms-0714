@@ -1,6 +1,7 @@
 using CMS.API.Controllers;
 using CMS.API.Models;
 using CMS.API.Repositories;
+using CMS.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;
@@ -9,12 +10,14 @@ namespace CMS.API.Tests;
 
 /// <summary>
 /// Unit tests for <see cref="CoursesController"/> covering the Course endpoints
-/// (list / filter, view, add, edit, delete) against a mocked repository.
+/// (list / filter, view, add, edit, delete, PDF export) against mocked collaborators.
 /// </summary>
 public class CoursesControllerTests
 {
     private readonly Mock<ICourseRepository> _repo = new(MockBehavior.Strict);
-    private CoursesController CreateController() => new(_repo.Object);
+    private readonly Mock<ILookupRepository> _lookups = new(MockBehavior.Strict);
+    private readonly Mock<ICoursePdfComposer> _pdf = new(MockBehavior.Strict);
+    private CoursesController CreateController() => new(_repo.Object, _lookups.Object, _pdf.Object);
 
     private static readonly DateOnly On = new(2026, 1, 1);
     private static readonly DateOnly Off = new(2036, 1, 1);
@@ -33,6 +36,7 @@ public class CoursesControllerTests
         CourseGroupDescription = "微軟認證",
         PublishStatusPkid = 1,
         PublishStatusDescription = "已上架",
+        IsPublished = true,
         ScheduleOn = On,
         ScheduleOff = Off,
         Hour = 35,
@@ -294,4 +298,125 @@ public class CoursesControllerTests
     // The 409-on-FK-547 path is not unit-testable: SqlException has no public constructor, so
     // the mocked repository cannot throw a realistic one. Same gap as the sibling
     // Partner/CourseGroup suites — that branch needs a live-DB integration check.
+
+    // ---- PDF EXPORT ----
+    //
+    // The composer is mocked here — these tests assert the controller's wiring (label resolution,
+    // QR gating, filename, file result). The real QuestPDF render is exercised in
+    // CoursePdfComposerTests, which needs the license + font fixture.
+
+    private static readonly CertificationLookup[] Certifications =
+    [
+        new() { Pkid = 5, PartnerName = "Microsoft", Title = "AZ-104" },
+        new() { Pkid = 6, PartnerName = "Microsoft", Title = "AZ-305" },
+    ];
+
+    private static readonly JobCategoryLookup[] JobCategories =
+    [
+        new() { Pkid = 3, Description = "系統管理" },
+    ];
+
+    // The arguments the controller handed the (mocked) composer.
+    private IReadOnlyList<string>? _composedCertLabels;
+    private IReadOnlyList<string>? _composedJobLabels;
+    private byte[]? _composedQr;
+
+    private void SetupLookups()
+    {
+        _lookups.Setup(l => l.GetCertificationsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Certifications);
+        _lookups.Setup(l => l.GetJobCategoriesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(JobCategories);
+    }
+
+    private void SetupComposer(byte[] rendered)
+    {
+        _pdf.Setup(p => p.Compose(
+                It.IsAny<Course>(),
+                It.IsAny<IReadOnlyList<string>>(),
+                It.IsAny<IReadOnlyList<string>>(),
+                It.IsAny<byte[]>()))
+            .Callback<Course, IReadOnlyList<string>, IReadOnlyList<string>, byte[]>(
+                (_, cert, job, qr) =>
+                {
+                    _composedCertLabels = cert;
+                    _composedJobLabels = job;
+                    _composedQr = qr;
+                })
+            .Returns(rendered);
+    }
+
+    [Fact]
+    public async Task GetPdf_returns_a_pdf_file_with_resolved_labels_and_a_qr_for_a_published_course()
+    {
+        _repo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(SampleCourse());
+        SetupLookups();
+        SetupComposer(new byte[] { 1, 2, 3, 4 });
+
+        var result = await CreateController().GetPdf(1, CancellationToken.None);
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal("application/pdf", file.ContentType);
+        Assert.Equal("AZ-104.pdf", file.FileDownloadName);
+        Assert.Equal(new byte[] { 1, 2, 3, 4 }, file.FileContents);
+
+        // pkid lists resolved to the same labels the detail page shows; QR present when published.
+        Assert.Equal(new[] { "Microsoft — AZ-104", "Microsoft — AZ-305" }, _composedCertLabels);
+        Assert.Equal(new[] { "系統管理" }, _composedJobLabels);
+        Assert.NotNull(_composedQr);
+        Assert.NotEmpty(_composedQr!);
+    }
+
+    [Fact]
+    public async Task GetPdf_returns_404_when_the_course_is_missing()
+    {
+        _repo.Setup(r => r.GetByIdAsync(99, It.IsAny<CancellationToken>())).ReturnsAsync((Course?)null);
+
+        var result = await CreateController().GetPdf(99, CancellationToken.None);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task GetPdf_omits_the_qr_for_an_unpublished_course()
+    {
+        var course = SampleCourse();
+        course.IsPublished = false;
+        _repo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(course);
+        SetupLookups();
+        SetupComposer(new byte[] { 1 });
+
+        await CreateController().GetPdf(1, CancellationToken.None);
+
+        // Unpublished → empty QR array, so the composer omits the QR block.
+        Assert.NotNull(_composedQr);
+        Assert.Empty(_composedQr!);
+    }
+
+    [Fact]
+    public async Task GetPdf_falls_back_to_hash_pkid_for_a_since_deleted_lookup()
+    {
+        var course = SampleCourse();
+        course.CertificationPkids = [5, 999]; // 999 no longer resolves in the lookup
+        _repo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(course);
+        SetupLookups();
+        SetupComposer(new byte[] { 1 });
+
+        await CreateController().GetPdf(1, CancellationToken.None);
+
+        Assert.Equal(new[] { "Microsoft — AZ-104", "#999" }, _composedCertLabels);
+    }
+
+    [Fact]
+    public async Task GetPdf_sanitizes_a_slash_in_the_course_id_for_the_filename()
+    {
+        var course = SampleCourse();
+        course.CourseId = "AZ/104 R2";
+        _repo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(course);
+        SetupLookups();
+        SetupComposer(new byte[] { 1 });
+
+        var result = await CreateController().GetPdf(1, CancellationToken.None);
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal("AZ-104 R2.pdf", file.FileDownloadName);
+    }
 }

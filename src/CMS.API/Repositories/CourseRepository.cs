@@ -28,6 +28,7 @@ public sealed class CourseRepository : ICourseRepository
                g.Description         AS CourseGroupDescription,
                c.PublishStatus_pkid  AS PublishStatusPkid,
                s.Description         AS PublishStatusDescription,
+               s.IsPublished         AS IsPublished,
                c.ScheduleOn          AS ScheduleOn,
                c.ScheduleOff         AS ScheduleOff,
                c.[Hour]              AS [Hour],

@@ -23,6 +23,22 @@
     <!-- 8.0.1 matches what Microsoft.AspNetCore.Authentication.JwtBearer 9.0.0 pulls in via
          Microsoft.IdentityModel.Protocols.OpenIdConnect; pinning 7.5.0 here is a NU1605 downgrade. -->
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />
+    <!-- Course-detail "Save as PDF": QuestPDF composes the one-pager server-side, QRCoder renders
+         the QR without a System.Drawing/GDI dependency. Versions are pinned deliberately — the
+         Settings.License API and QuestPDF's layout behaviour differ across majors. -->
+    <PackageReference Include="QuestPDF" Version="2026.7.1" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Static (NOT variable) Noto Sans TC, Regular + Bold, subset to the Traditional-Chinese glyph
+         set. Embedded so they ship inside the API assembly and survive `dotnet publish` (a
+         copy-to-output path would be dropped on publish). SkiaSharp renders the *variable* Noto
+         fonts as blank boxes, so these must stay static instances. NOTE: Noto CJK publishes no
+         static .ttf (only static OTF or the variable TTF), so the plan's ".ttf" is realised as the
+         static SubsetOTF — same requirement (static, non-variable), the only available format. -->
+    <EmbeddedResource Include="Assets\Fonts\NotoSansTC-Regular.otf" />
+    <EmbeddedResource Include="Assets\Fonts\NotoSansTC-Bold.otf" />
   </ItemGroup>
 
 </Project>

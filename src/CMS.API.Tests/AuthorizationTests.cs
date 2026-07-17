@@ -179,6 +179,7 @@ public class AuthorizationTests : IClassFixture<AuthorizationTests.ApiFactory>
     [InlineData("/api/partners")]
     [InlineData("/api/course-groups")]
     [InlineData("/api/courses")]
+    [InlineData("/api/courses/1/pdf")]
     [InlineData("/api/publishstatuses")]
     [InlineData("/api/featured-promo-items")]
     [InlineData("/api/lookups/app-roles")]

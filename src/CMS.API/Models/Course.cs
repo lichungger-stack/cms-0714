@@ -30,6 +30,12 @@ public class Course
     /// <summary>JOINed from PublishStatus.Description (上架狀態).</summary>
     public string PublishStatusDescription { get; set; } = "";
 
+    /// <summary>
+    /// JOINed from PublishStatus.IsPublished — whether the course is live on the public site.
+    /// Drives the PDF export's QR (the public Course/Show page 404s for an unpublished course).
+    /// </summary>
+    public bool IsPublished { get; set; }
+
     public DateOnly ScheduleOn { get; set; }
     public DateOnly ScheduleOff { get; set; }
     public short Hour { get; set; }

@@ -16,6 +16,8 @@ export interface Course {
   publishStatusPkid: number;
   /** JOINed label — PublishStatus.Description. */
   publishStatusDescription: string;
+  /** JOINed flag — PublishStatus.IsPublished. Gates the Save-as-PDF QR (public page 404s for a draft). */
+  isPublished: boolean;
   /** DateOnly — 'yyyy-MM-dd'. */
   scheduleOn: string;
   /** DateOnly — 'yyyy-MM-dd'. */

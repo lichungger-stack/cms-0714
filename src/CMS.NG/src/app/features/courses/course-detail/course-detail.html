@@ -1,3 +1,5 @@
+<p-toast />
+
 <div class="page-card">
   <div class="page-toolbar">
     <h1 class="page-toolbar__title">檢視課程</h1>
@@ -97,6 +99,17 @@
           [outlined]="true"
           [disabled]="!qrDataUrl()"
           (onClick)="downloadQr()"
+        />
+        <p-button
+          label="儲存 PDF"
+          icon="pi pi-file-pdf"
+          severity="secondary"
+          [outlined]="true"
+          [loading]="savingPdf()"
+          [disabled]="!c.isPublished || savingPdf()"
+          [pTooltip]="c.isPublished ? '' : '課程尚未上架，無法匯出對外 PDF'"
+          tooltipPosition="top"
+          (onClick)="savePdf()"
         />
       </figure>
     </div>

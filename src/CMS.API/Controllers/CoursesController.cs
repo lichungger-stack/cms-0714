@@ -1,5 +1,6 @@
 using CMS.API.Models;
 using CMS.API.Repositories;
+using CMS.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
@@ -10,8 +11,15 @@ namespace CMS.API.Controllers;
 public class CoursesController : ControllerBase
 {
     private readonly ICourseRepository _repo;
+    private readonly ILookupRepository _lookups;
+    private readonly ICoursePdfComposer _pdf;
 
-    public CoursesController(ICourseRepository repo) => _repo = repo;
+    public CoursesController(ICourseRepository repo, ILookupRepository lookups, ICoursePdfComposer pdf)
+    {
+        _repo = repo;
+        _lookups = lookups;
+        _pdf = pdf;
+    }
 
     /// <summary>All courses (default list, ordered by DisplayOrder).</summary>
     [HttpGet]
@@ -30,6 +38,56 @@ public class CoursesController : ControllerBase
     {
         var course = await _repo.GetByIdAsync(id, ct);
         return course is null ? NotFound() : Ok(course);
+    }
+
+    /// <summary>
+    /// External-facing one-pager PDF of the course (logo header, key fields, certification and
+    /// job-category labels, and — for a published course — a QR to the public page). 404 if the
+    /// course id does not resolve. Protected by the global fallback policy like the rest of the
+    /// controller (401 without a Bearer token).
+    /// </summary>
+    [HttpGet("{id}/pdf")]
+    [Produces("application/pdf")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPdf(int id, CancellationToken ct)
+    {
+        var course = await _repo.GetByIdAsync(id, ct);
+        if (course is null) return NotFound();
+
+        // The course row carries N-N pkids only — resolve them to the same labels the detail page
+        // shows, reusing CertificationLookup.Label / JobCategory.Description. Mirror the detail
+        // page's `?? '#'+pkid` fallback so a since-deleted lookup renders '#<pkid>', not a crash.
+        var certifications = (await _lookups.GetCertificationsAsync(ct)).ToDictionary(x => x.Pkid, x => x.Label);
+        var jobCategories = (await _lookups.GetJobCategoriesAsync(ct)).ToDictionary(x => x.Pkid, x => x.Description);
+
+        var certLabels = course.CertificationPkids
+            .Select(pkid => certifications.TryGetValue(pkid, out var label) ? label : $"#{pkid}")
+            .ToList();
+        var jobLabels = course.JobCategoryPkids
+            .Select(pkid => jobCategories.TryGetValue(pkid, out var label) ? label : $"#{pkid}")
+            .ToList();
+
+        // The QR points at the public Course/Show page, which 404s for an unpublished course — pass
+        // an empty array there so the composer omits it. The client also gates the button on publish
+        // status; this keeps the endpoint defensive if it is called directly.
+        byte[] qr = course.IsPublished
+            ? CourseQrCode.Png(CourseQrCode.PublicCourseUrl(course.Pkid, course.CourseId))
+            : [];
+
+        var bytes = _pdf.Compose(course, certLabels, jobLabels, qr);
+
+        return File(bytes, "application/pdf", PdfFileName(course.CourseId));
+    }
+
+    // CourseId is varchar(50) and may hold a space or slash. Strip control chars and path
+    // separators so the download name is clean and header-injection-safe; ASP.NET Core adds the
+    // RFC5987 filename* (UTF-8) encoding for any remaining non-ASCII on its own.
+    private static string PdfFileName(string courseId)
+    {
+        var cleaned = new string(courseId.Where(ch => !char.IsControl(ch)).ToArray())
+            .Replace('/', '-').Replace('\\', '-').Trim();
+        return $"{(cleaned.Length == 0 ? "course" : cleaned)}.pdf";
     }
 
     /// <summary>Create a course. 400 if a required field is missing. pkid is server-assigned.</summary>

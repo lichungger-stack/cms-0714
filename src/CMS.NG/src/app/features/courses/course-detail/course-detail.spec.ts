@@ -1,7 +1,7 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router, ActivatedRoute } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { toDataURL } from 'qrcode';
 
@@ -24,6 +24,7 @@ const course: Course = {
   courseGroupDescription: '微軟認證',
   publishStatusPkid: 1,
   publishStatusDescription: '已上架',
+  isPublished: true,
   scheduleOn: '2026-01-01',
   scheduleOff: '2036-01-01',
   hour: 35,
@@ -47,12 +48,14 @@ function setup(overrides: Partial<Course> = {}) {
     'getById',
     'getCertifications',
     'getJobCategories',
+    'getPdfBlob',
   ]);
   serviceSpy.getById.and.returnValue(of({ ...course, ...overrides }));
   serviceSpy.getCertifications.and.returnValue(
     of([{ pkid: 5, title: 'Azure Administrator', partnerName: 'Microsoft', label: 'Microsoft — Azure Administrator' }]),
   );
   serviceSpy.getJobCategories.and.returnValue(of([{ pkid: 3, description: '系統管理員' }]));
+  serviceSpy.getPdfBlob.and.returnValue(of(new Blob(['%PDF-1.7'], { type: 'application/pdf' })));
 
   TestBed.configureTestingModule({
     imports: [CourseDetail],
@@ -195,6 +198,59 @@ describe('CourseDetail', () => {
       component.downloadQr();
 
       expect(created).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Save as PDF', () => {
+    function pdfButton(fixture: ComponentFixture<CourseDetail>): HTMLButtonElement | undefined {
+      const host = fixture.nativeElement as HTMLElement;
+      return Array.from(host.querySelectorAll('.qr-block button')).find((b) =>
+        b.textContent?.includes('儲存 PDF'),
+      ) as HTMLButtonElement | undefined;
+    }
+
+    it('fetches the blob and downloads it via an object URL', () => {
+      const { component, serviceSpy } = setup();
+
+      const link = document.createElement('a');
+      const click = spyOn(link, 'click');
+      spyOn(document, 'createElement').and.returnValue(link);
+      const objectUrl = 'blob:mock-url';
+      const create = spyOn(URL, 'createObjectURL').and.returnValue(objectUrl);
+      const revoke = spyOn(URL, 'revokeObjectURL');
+
+      component.savePdf();
+
+      expect(serviceSpy.getPdfBlob).toHaveBeenCalledWith(1);
+      expect(create).toHaveBeenCalled();
+      expect(link.href).toContain(objectUrl);
+      expect(click).toHaveBeenCalled();
+      expect(revoke).toHaveBeenCalledWith(objectUrl);
+      // The synchronous `of(blob)` completes immediately, so the in-flight flag resets.
+      expect(component['savingPdf']()).toBeFalse();
+    });
+
+    it('shows a toast and does not throw when the render fails', () => {
+      const { component, serviceSpy } = setup();
+      serviceSpy.getPdfBlob.and.returnValue(throwError(() => ({ status: 500 })));
+      const messages = component['messages'];
+      const add = spyOn(messages, 'add');
+
+      expect(() => component.savePdf()).not.toThrow();
+      expect(add).toHaveBeenCalledWith(
+        jasmine.objectContaining({ severity: 'error' }),
+      );
+      expect(component['savingPdf']()).toBeFalse();
+    });
+
+    it('disables the button for an unpublished course', () => {
+      const { fixture } = setup({ isPublished: false });
+      expect(pdfButton(fixture)?.disabled).toBeTrue();
+    });
+
+    it('enables the button for a published course', () => {
+      const { fixture } = setup({ isPublished: true });
+      expect(pdfButton(fixture)?.disabled).toBeFalse();
     });
   });
 });

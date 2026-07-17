@@ -1,5 +1,6 @@
 using CMS.API.Infrastructure;
 using CMS.API.Repositories;
+using CMS.API.Services;
 using Dapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -13,6 +14,11 @@ const string CorsPolicy = "LocalhostCors";
 // Dapper registers the DateOnly? variant alongside this one, which CourseQuery's range
 // filters rely on. Add a TimeOnlyTypeHandler here if/when a `time` column first appears.
 SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
+
+// QuestPDF Community license + embedded CJK font for the course "Save as PDF" export. Set once at
+// startup: QuestPDF throws at first render without a license, and the font must be registered
+// before any document composes. Fails fast if the embedded font is missing.
+PdfSetup.ConfigureQuestPdf();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -60,6 +66,9 @@ builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<IFeaturedPromoItemRepository, FeaturedPromoItemRepository>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<ILookupRepository, LookupRepository>();
+
+// Stateless QuestPDF one-pager composer for the course "Save as PDF" endpoint.
+builder.Services.AddSingleton<ICoursePdfComposer, CoursePdfComposer>();
 
 // Stateless token builder — the signing key is passed in per call, read from SysConfig at runtime.
 builder.Services.AddSingleton<JwtTokenFactory>();

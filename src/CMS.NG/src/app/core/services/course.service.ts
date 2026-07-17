@@ -49,6 +49,15 @@ export class CourseService {
     return this.http.delete<void>(`${this.baseUrl}/${pkid}`);
   }
 
+  /**
+   * GET /api/courses/{id}/pdf — the external-facing one-pager as a PDF blob.
+   * Built off `apiBaseUrl` so `authInterceptor` attaches the Bearer token; an absolute/other-host
+   * URL would go out tokenless → 401 → the session is cleared.
+   */
+  getPdfBlob(pkid: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${pkid}/pdf`, { responseType: 'blob' });
+  }
+
   // ---- Lookups (this repo has no shared lookup service; each feature owns its calls) ----
 
   /** GET /api/lookups/partners — 原廠 dropdown options. */

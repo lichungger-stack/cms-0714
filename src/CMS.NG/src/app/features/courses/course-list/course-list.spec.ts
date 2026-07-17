@@ -21,6 +21,7 @@ const base: Course = {
   courseGroupDescription: '微軟認證',
   publishStatusPkid: 1,
   publishStatusDescription: '已上架',
+  isPublished: true,
   scheduleOn: '2026-01-01',
   scheduleOff: '2036-01-01',
   hour: 35,
