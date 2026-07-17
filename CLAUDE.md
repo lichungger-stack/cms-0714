@@ -18,6 +18,28 @@ failure answers **403, not 401**; `[Authorize(Roles = …)]` works only via the 
 non-login 401 makes Angular's `unauthorizedInterceptor` clear the session and bounce to `/login`, so
 a 401 for a typo'd password or a failed Admin check signs the user out instead of showing the error.
 
+## Planned work — Course detail "Save as PDF" (design APPROVED, not yet built)
+
+An external-facing one-pager PDF export for the **course detail** page is designed and approved
+but **not yet implemented** (2026-07-17, branch `worktree-feature-course-pdf`). Generated
+**server-side** with QuestPDF at a new `GET /api/courses/{id}/pdf`; Angular fetches the blob and
+downloads it beside the existing QR button. Full design + task list (T1–T5) lives in the gstack
+artifact `~/.gstack/projects/lichungger-stack-cms-0714/*-design-*.md`. Traps the plan already
+surfaced, if you pick this up:
+
+- **QuestPDF Community is free only under US$1M org revenue** (T5, *blocking* — a business call,
+  not engineering) and **throws at render** unless `QuestPDF.Settings.License` is set at startup.
+- **CJK:** embed a Noto Sans TC `.ttf` server-side, or Traditional-Chinese glyphs silently drop.
+- **Auth:** the endpoint inherits the global `FallbackPolicy` — no per-endpoint `[Authorize]`
+  needed. Build the client URL off `environment.apiBaseUrl`, or `authInterceptor` skips the token
+  → 401 → `unauthorizedInterceptor` signs the user out.
+- **No global error toast exists on this branch** — `course-detail` has no `MessageService` /
+  `<p-toast>`, so this feature must add its own (per-component pattern, like `course-list`). Do
+  **not** copy the `if (err?.status >= 500) return;` rule below expecting a global toast to catch
+  the rest — that "Global error handling" claim is **stale for this worktree** (see `TODOS.md`).
+- Labels aren't free from the course GET (cert/job are pkids only) — resolve server-side via
+  `LookupRepository`, reusing `CertificationLookup.Label`; mirror the `?? '#'+pkid` fallback.
+
 ## Reference docs (read on demand — not loaded every session)
 
 | When you're… | Read |
